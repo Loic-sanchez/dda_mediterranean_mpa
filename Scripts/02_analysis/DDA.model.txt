@@ -1,0 +1,78 @@
+model{
+      #-----  Parameter settings  -----#
+    a_sp ~  dt(0, pow(0.5,-2), 1)
+  a_site ~ dt(0, pow(0.5,-2), 1)
+  
+  b1_sp ~ dt(0, pow(2.5,-2), 1)
+  b2_sp ~ dt(0, pow(2.5,-2), 1)
+  for(g in 1:n_b3_sp){b3_sp_temp[g] ~ dt(0, pow(2.5,-2), 1)}
+  for(g in 1:n_b4_sp){b4_sp_temp[g] ~ dt(0, pow(2.5,-2), 1)}
+  for(g in 1:n_b5_sp){b5_sp_temp[g] ~ dt(0, pow(2.5,-2), 1)}
+
+  b3_sp <- b3_sp_temp - mean(b3_sp_temp)
+  b4_sp <- b4_sp_temp - mean(b4_sp_temp)
+  b5_sp <- b5_sp_temp - mean(b5_sp_temp)
+  
+  b6_sp ~ dt(0, pow(2.5,-2), 1)
+  b7_sp ~ dt(0, pow(2.5,-2), 1)
+  b8_sp ~ dt(0, pow(2.5,-2), 1)
+
+
+  b1_site ~ dt(0, pow(2.5,-2), 1)
+  b2_site ~ dt(0, pow(2.5,-2), 1)
+  b3_site ~ dt(0, pow(2.5,-2), 1)
+  b4_site ~ dt(0, pow(2.5,-2), 1)
+  b5_site ~ dt(0, pow(2.5,-2), 1)
+  b6_site ~ dt(0, pow(2.5,-2), 1)
+  b7_site ~ dt(0, pow(2.5,-2), 1)
+  b8_site ~ dt(0, pow(2.5,-2), 1)
+  b9_site ~ dt(0, pow(2.5,-2), 1)
+  b10_site ~ dt(0, pow(2.5,-2), 1)
+  b11_site ~ dt(0, pow(2.5,-2), 1)
+  b12_site ~ dt(0, pow(2.5,-2), 1)
+  b13_site ~ dt(0, pow(2.5,-2), 1)
+  b14_site ~ dt(0, pow(2.5,-2), 1)
+
+
+      #-----  Predictor of observed presence / absence  -----#
+      for(h in 1:n_observation){
+    prab[h] ~  dbern(p[h])
+    logit(p[h]) <- logit((1-DDA[h])*suit[h]) + delta
+    logit(DDA[h]) <- (logit(dda_sp[species[h]])+logit(dda_site[site[h]]))/2
+  }
+      
+      #-----  Predictor of species dark diversity tendency   -----#
+      for(i in 1:n_species){
+    logit(dda_sp[i]) <- linear_dda_sp[i]
+    linear_dda_sp[i] <- a_sp +
+      b1_sp * BODY_SIZE_species[i] + 
+      b2_sp * TROPHIC_LEVEL_species[i] +
+      b3_sp[BEHAVIOR_species[i]]+
+      b4_sp[VERTICAL_DISTRIB_species[i]]+
+      b5_sp[EGGS_DISTRIB_species[i]] +
+      b6_sp * CLIM_VULN_species[i] +
+      b7_sp * RARITY_species[i] +
+      b8_sp * DISPERSAL_species[i]
+  }
+     
+      #-----  Predictor of site dark diversity tendency   -----
+      for(j in 1:n_site){
+    logit(dda_site[j]) <- linear_dda_site[j]
+    linear_dda_site[j] <- a_site +
+      b1_site * BATHY_site[j] + 
+      b2_site * ALGAE_site[j] +
+      b3_site * DEAD_MATTE_site[j] + 
+      b4_site * MEADOW_P_site[j] +
+      b5_site * CORALLIGENOUS_site[j] +
+      b6_site * FISHING_site[j]+
+      b7_site * URBA_site[j] +
+      b8_site * TRAFFIC_site[j]+
+      b9_site * MPA_site[j] +
+      b10_site * N_BIOCE_site[j] +
+      b11_site * ARTIF_site[j] +
+      b12_site * MEADOW_C_site[j] +
+      b13_site * TEMP_site[j] +
+      b14_site * DNA_EFFORT_site[j]
+
+  }
+    }
